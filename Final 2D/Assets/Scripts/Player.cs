@@ -15,7 +15,7 @@ public class Player : MonoBehaviour
     private bool _facingLeft;
     private bool _isGrounded;
 
-    private void Start()
+        private void Awake()
     {
         _rigidbody = GetComponent<Rigidbody2D>();
         _animator = GetComponent<Animator>();
@@ -78,11 +78,31 @@ public class Player : MonoBehaviour
     }
 
     // ------------------------------------------------------------------------
-    private void OnCollisionEnter2D(Collision2D collision)
+         private void OnCollisionStay2D(Collision2D collision)
     {
+        // Only the Ground can make us grounded
+        if (!collision.gameObject.CompareTag("Ground")) return;
+
+        // Still flying up from a jump? Then we are not landed yet
+        if (_rigidbody.linearVelocity.y > 0.1f) return;
+
+        // Check every contact point: is any of them a floor under our feet?
+        for (int i = 0; i < collision.contactCount; i++)
+        {
+            if (collision.GetContact(i).normal.y > 0.5f)
+            {
+                _isGrounded = true;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------------
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+        // Walking off a ledge means we are in the air
         if (collision.gameObject.CompareTag("Ground"))
         {
-            _isGrounded = true;
+            _isGrounded = false;
         }
     }
 }
